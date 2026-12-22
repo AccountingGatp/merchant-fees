@@ -7,6 +7,7 @@
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <style>
     :root {
+      --theme-color: #0f7a5a;
       color-scheme: light;
       font-family: Inter, "Segoe UI", Arial, sans-serif;
       color: #172033;
@@ -36,8 +37,8 @@
       height: 100vh;
       flex-direction: column;
       padding: 25px 16px;
-      border-right: 1px solid #e1e6ee;
-      background: #fff;
+      border-right: 1px solid var(--theme-color);
+      background: var(--theme-color);
     }
 
     .sidebar-brand {
@@ -45,7 +46,7 @@
       align-items: center;
       gap: 10px;
       padding: 0 8px;
-      color: #23324a;
+      color: #fff;
       font-size: 0.94rem;
       font-weight: 750;
       letter-spacing: -0.02em;
@@ -57,7 +58,7 @@
       height: 35px;
       place-items: center;
       border-radius: 10px;
-      background: linear-gradient(145deg, #3f6fae, #284b7a);
+      background: rgb(255 255 255 / 15%);
       color: #fff;
     }
 
@@ -80,8 +81,8 @@
       gap: 11px;
       padding: 10px 12px;
       border-radius: 8px;
-      background: #edf3fb;
-      color: #2e578f;
+      background: rgb(255 255 255 / 15%);
+      color: #fff;
       font-size: 0.9rem;
       font-weight: 680;
       text-decoration: none;
@@ -99,7 +100,7 @@
     }
 
     .sidebar-link:focus-visible {
-      outline: 3px solid rgb(48 105 205 / 25%);
+      outline: 3px solid #fff;
       outline-offset: 2px;
     }
 
@@ -164,10 +165,16 @@
       font: inherit;
     }
 
-    select:focus-visible, input:focus-visible, button:focus-visible {
+    select:focus-visible, input:focus-visible {
       outline: 3px solid rgb(48 105 205 / 25%);
       outline-offset: 2px;
       border-color: #3974cf;
+    }
+
+    button:focus-visible {
+      outline: 3px solid rgb(15 122 90 / 28%);
+      outline-offset: 2px;
+      border-color: var(--theme-color);
     }
 
     input[type="file"] { padding: 7px; }
@@ -176,8 +183,8 @@
       padding: 6px 10px;
       border: 0;
       border-radius: 5px;
-      background: #edf2fb;
-      color: #244b89;
+      background: var(--theme-color);
+      color: #fff;
       font: inherit;
       cursor: pointer;
     }
@@ -237,13 +244,13 @@
     }
 
     .upload-dropzone:hover {
-      border-color: #7093c7;
-      background: #f4f8ff;
+      border-color: var(--theme-color);
+      background: #f3faf7;
     }
 
     .upload-dropzone:focus-within {
-      border-color: #3974cf;
-      outline: 3px solid rgb(48 105 205 / 20%);
+      border-color: var(--theme-color);
+      outline: 3px solid rgb(15 122 90 / 20%);
       outline-offset: 2px;
     }
 
@@ -256,7 +263,7 @@
       border: 1px solid #dfe7f3;
       border-radius: 12px;
       background: #fff;
-      color: #3a67a5;
+      color: var(--theme-color);
     }
 
     .upload-symbol svg {
@@ -288,10 +295,10 @@
 
     .upload-button {
       padding: 8px 12px;
-      border: 1px solid #ccd8e9;
+      border: 1px solid var(--theme-color);
       border-radius: 7px;
-      background: #fff;
-      color: #315b98;
+      background: var(--theme-color);
+      color: #fff;
       font-size: 0.83rem;
       font-weight: 650;
       white-space: nowrap;
@@ -526,9 +533,9 @@
       position: relative;
       z-index: 1;
       margin-bottom: -1px;
-      border-color: #cfd7e3;
-      background: #fff;
-      color: #1b2c49;
+      border-color: var(--theme-color);
+      background: var(--theme-color);
+      color: #fff;
       font-weight: 650;
     }
 
