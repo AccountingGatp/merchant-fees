@@ -1,0 +1,1374 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Deposit Workbook Viewer</title>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      color: #172033;
+      background: #f4f6fa;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      padding: 36px 22px 56px;
+    }
+
+    main {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.6rem, 3vw, 2rem);
+      letter-spacing: -0.035em;
+    }
+
+    .intro {
+      margin: 9px 0 27px;
+      color: #5b667a;
+      line-height: 1.55;
+    }
+
+    .panel {
+      padding: 22px;
+      border: 1px solid #e0e5ee;
+      border-radius: 12px;
+      background: #fff;
+      box-shadow: 0 3px 12px rgb(23 32 51 / 4%);
+    }
+
+    .panel + .panel { margin-top: 18px; }
+
+    h2 {
+      margin: 0 0 15px;
+      font-size: 1.1rem;
+      letter-spacing: -0.015em;
+    }
+
+    .date-fields {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(120px, 1fr));
+      gap: 14px;
+      max-width: 640px;
+    }
+
+    label, .field-label {
+      display: block;
+      margin-bottom: 7px;
+      color: #354156;
+      font-size: 0.87rem;
+      font-weight: 650;
+    }
+
+    select, input[type="file"] {
+      width: 100%;
+      min-height: 42px;
+      padding: 9px 11px;
+      border: 1px solid #cbd3df;
+      border-radius: 7px;
+      background: #fff;
+      color: #172033;
+      font: inherit;
+    }
+
+    select:focus-visible, input:focus-visible, button:focus-visible {
+      outline: 3px solid rgb(48 105 205 / 25%);
+      outline-offset: 2px;
+      border-color: #3974cf;
+    }
+
+    input[type="file"] { padding: 7px; }
+    input[type="file"]::file-selector-button {
+      margin-right: 10px;
+      padding: 6px 10px;
+      border: 0;
+      border-radius: 5px;
+      background: #edf2fb;
+      color: #244b89;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .file-help, .subtle {
+      margin: 8px 0 0;
+      color: #687489;
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+
+    .file-status {
+      margin: 12px 0 0;
+      color: #47546b;
+      font-size: 0.9rem;
+      overflow-wrap: anywhere;
+    }
+
+    .file2-view {
+      margin-top: 20px;
+      padding-top: 19px;
+      border-top: 1px solid #e4e8ef;
+    }
+
+    .file2-controls {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px 20px;
+      margin-bottom: 12px;
+    }
+
+    .file2-controls h3 { margin: 0; font-size: 1rem; }
+
+    .file2-date-control {
+      width: min(100%, 240px);
+    }
+
+    .file2-table-info {
+      margin: 0 0 9px;
+      color: #59667b;
+      font-size: 0.85rem;
+    }
+
+    #file2-table-container tbody tr.transaction-row-match td { background: #e8f5ec; }
+    #file2-table-container tbody tr.transaction-row-mismatch td { background: #fff0ef; }
+
+    .comparison-checks {
+      margin-top: 20px;
+    }
+
+    .comparison-checks h4 {
+      margin: 0 0 11px;
+      font-size: 0.97rem;
+    }
+
+    .check-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      padding: 13px 15px;
+      border: 1px solid #dfe4ec;
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .check-card + .check-card { margin-top: 9px; }
+
+    .check-icon {
+      display: inline-flex;
+      flex: 0 0 23px;
+      width: 23px;
+      height: 23px;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: #edf0f5;
+      color: #647087;
+      font-size: 0.9rem;
+      font-weight: 800;
+    }
+
+    .check-card[data-status="match"] .check-icon {
+      background: #e3f3e8;
+      color: #176b36;
+    }
+
+    .check-card[data-status="mismatch"] .check-icon {
+      background: #ffebea;
+      color: #a42d2d;
+    }
+
+    .check-card strong { display: block; color: #25334b; }
+
+    .check-card p {
+      margin: 4px 0 0;
+      color: #59667b;
+      font-size: 0.87rem;
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+    }
+
+    .message {
+      margin: 16px 0 0;
+      padding: 11px 13px;
+      border-radius: 7px;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    .message.error {
+      border: 1px solid #f1c7c7;
+      background: #fff4f3;
+      color: #8d2929;
+    }
+
+    .message.warning {
+      border: 1px solid #f0d7a2;
+      background: #fff9eb;
+      color: #75530d;
+    }
+
+    .message.info {
+      border: 1px solid #d8e2f1;
+      background: #f5f8fd;
+      color: #47546b;
+    }
+
+    .hidden { display: none !important; }
+
+    .workbook-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      margin-bottom: 14px;
+    }
+
+    .workbook-heading h2 { margin: 0; }
+
+    .tabs {
+      display: flex;
+      align-items: flex-end;
+      gap: 5px;
+      min-height: 43px;
+      padding: 0 8px;
+      overflow-x: auto;
+      border-bottom: 1px solid #cfd7e3;
+      scrollbar-width: thin;
+    }
+
+    .tab {
+      flex: 0 0 auto;
+      max-width: 220px;
+      padding: 10px 17px 9px;
+      overflow: hidden;
+      border: 1px solid #d8dee8;
+      border-bottom: 0;
+      border-radius: 8px 8px 0 0;
+      background: #edf0f5;
+      color: #59667b;
+      font: inherit;
+      font-size: 0.88rem;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .tab[aria-selected="true"] {
+      position: relative;
+      z-index: 1;
+      margin-bottom: -1px;
+      border-color: #cfd7e3;
+      background: #fff;
+      color: #1b2c49;
+      font-weight: 650;
+    }
+
+    .tab-warning {
+      margin-left: 5px;
+      color: #9a6900;
+    }
+
+    .sheet-totals {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+      gap: 12px;
+      padding: 18px 0 4px;
+    }
+
+    .total-card {
+      min-width: 0;
+      padding: 15px 17px;
+      border: 1px solid #dfe4ec;
+      border-radius: 9px;
+      background: #f8f9fc;
+    }
+
+    .total-card.line-amount { border-top: 3px solid #69a27c; }
+    .total-card.total-fees { border-top: 3px solid #9585c8; }
+    .total-card.file-amount { border-top: 3px solid #d29b4d; }
+
+    .total-card-label {
+      display: block;
+      margin-bottom: 7px;
+      color: #59667b;
+      font-size: 0.81rem;
+      font-weight: 650;
+    }
+
+    .total-card-value {
+      color: #1b2c49;
+      font-size: clamp(1.05rem, 2.5vw, 1.4rem);
+      font-variant-numeric: tabular-nums;
+      font-weight: 750;
+      overflow-wrap: anywhere;
+    }
+
+    .equation-operator {
+      color: #59667b;
+      font-size: 1.3rem;
+      font-weight: 700;
+    }
+
+    .sheet-meta {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 13px 2px 10px;
+      color: #59667b;
+      font-size: 0.85rem;
+    }
+
+    .table-frame {
+      max-height: min(68vh, 680px);
+      overflow: auto;
+      border: 1px solid #dfe4ec;
+      border-radius: 7px;
+      background: #fff;
+      overscroll-behavior: contain;
+    }
+
+    table {
+      width: max-content;
+      min-width: 100%;
+      border-spacing: 0;
+      border-collapse: separate;
+      font-size: 0.85rem;
+    }
+
+    td, th {
+      min-width: 105px;
+      max-width: 360px;
+      padding: 9px 11px;
+      border-right: 1px solid #e6eaf0;
+      border-bottom: 1px solid #e6eaf0;
+      text-align: left;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      vertical-align: top;
+    }
+
+    th {
+      position: sticky;
+      z-index: 2;
+      top: 0;
+      background: #f0f3f8;
+      color: #344158;
+      font-weight: 700;
+    }
+
+    .highlight-line { background: #edf7f1; }
+    .highlight-file { background: #fff6e8; }
+    .highlight-fees { background: #f1effb; }
+    th.highlight-line { background: #dcefe3; }
+    th.highlight-file { background: #f8ebd3; }
+    th.highlight-fees { background: #e6e1f6; }
+
+    tr:last-child td, tr:last-child th { border-bottom: 0; }
+    td:last-child, th:last-child { border-right: 0; }
+
+    tfoot td {
+      position: sticky;
+      bottom: 0;
+      z-index: 3;
+      border-top: 2px solid #98a4b7;
+      background: #e8edf5;
+      color: #263650;
+      font-weight: 750;
+    }
+
+    tfoot td.total-label {
+      background: #dde4ef;
+    }
+
+    tfoot td.highlight-line { background: #dcefe3; }
+    tfoot td.highlight-file { background: #f8ebd3; }
+    tfoot td.highlight-fees { background: #e6e1f6; }
+
+    @media (max-width: 600px) {
+      body { padding: 24px 12px 40px; }
+      .panel { padding: 17px 14px; }
+      .date-fields { grid-template-columns: 1fr; gap: 10px; }
+      .table-frame { max-height: 65vh; }
+      .sheet-totals { grid-template-columns: 1fr; gap: 8px; }
+      .equation-operator { text-align: center; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Deposit workbook viewer</h1>
+    <p class="intro">Choose a reconciliation date, then upload the deposit workbook and the second workbook. Matching deposit sheets are selected by day and can be reviewed below.</p>
+
+    <section class="panel" aria-labelledby="date-heading">
+      <h2 id="date-heading">Reconciliation date</h2>
+      <div class="date-fields">
+        <div>
+          <label for="month">Month</label>
+          <select id="month"></select>
+        </div>
+        <div>
+          <label for="day">Day</label>
+          <select id="day"></select>
+        </div>
+        <div>
+          <label for="year">Year</label>
+          <select id="year"></select>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="first-file-heading">
+      <h2 id="first-file-heading">Upload File 1</h2>
+      <label for="file1" class="field-label">Deposit workbook (.xlsx or .xls)</label>
+      <input id="file1" type="file" accept=".xlsx,.xls">
+      <p class="file-help">All worksheets named for the selected day (for example, 16, 16-1, and 16-2) will be shown.</p>
+      <p id="file1-status" class="file-status" aria-live="polite">No workbook uploaded.</p>
+      <div id="detection-message" class="message hidden" role="status"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="second-file-heading">
+      <h2 id="second-file-heading">Upload File 2</h2>
+      <label for="file2" class="field-label">Second workbook (.xlsx or .xls)</label>
+      <input id="file2" type="file" accept=".xlsx,.xls">
+      <p class="file-help">This workbook stays in memory for date-filtered viewing and reconciliation checks.</p>
+      <p id="file2-status" class="file-status" aria-live="polite">No workbook uploaded.</p>
+      <div id="file2-message" class="message hidden" role="status"></div>
+      <div id="file2-view" class="file2-view hidden">
+        <div class="file2-controls">
+          <h3 id="file2-sheet-heading"></h3>
+          <div class="file2-date-control">
+            <label for="file2-date-filter">Filter by transaction date</label>
+            <input id="file2-date-filter" type="date">
+          </div>
+        </div>
+        <p id="file2-table-info" class="file2-table-info" aria-live="polite"></p>
+        <div id="file2-table-container"></div>
+        <div class="comparison-checks" aria-live="polite">
+          <h4>Reconciliation checks</h4>
+          <div id="amount-check" class="check-card" data-status="unknown">
+            <span class="check-icon" aria-hidden="true">—</span>
+            <div>
+              <strong>Amount check</strong>
+              <p id="amount-check-detail">Upload both workbooks to compare the totals.</p>
+            </div>
+          </div>
+          <div id="account-check" class="check-card" data-status="unknown">
+            <span class="check-icon" aria-hidden="true">—</span>
+            <div>
+              <strong>Deposit account check</strong>
+              <p id="account-check-detail">Upload both workbooks to compare deposit accounts.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="sheets-panel" class="panel hidden" aria-labelledby="sheets-heading">
+      <div class="workbook-heading">
+        <h2 id="sheets-heading">Matching worksheets</h2>
+        <span id="selected-date-label" class="subtle"></span>
+      </div>
+      <div id="tabs" class="tabs" role="tablist" aria-label="Matching worksheets"></div>
+      <div id="sheet-totals" class="sheet-totals" aria-label="Selected worksheet totals"></div>
+      <div id="sheet-content"></div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const monthNames = [
+        "January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December"
+      ];
+      const monthSelect = document.getElementById("month");
+      const daySelect = document.getElementById("day");
+      const yearSelect = document.getElementById("year");
+      const file1Input = document.getElementById("file1");
+      const file2Input = document.getElementById("file2");
+      const file1Status = document.getElementById("file1-status");
+      const file2Status = document.getElementById("file2-status");
+      const detectionMessage = document.getElementById("detection-message");
+      const file2Message = document.getElementById("file2-message");
+      const file2View = document.getElementById("file2-view");
+      const file2DateFilter = document.getElementById("file2-date-filter");
+      const file2SheetHeading = document.getElementById("file2-sheet-heading");
+      const file2TableInfo = document.getElementById("file2-table-info");
+      const file2TableContainer = document.getElementById("file2-table-container");
+      const amountCheck = document.getElementById("amount-check");
+      const amountCheckDetail = document.getElementById("amount-check-detail");
+      const accountCheck = document.getElementById("account-check");
+      const accountCheckDetail = document.getElementById("account-check-detail");
+      const sheetsPanel = document.getElementById("sheets-panel");
+      const tabs = document.getElementById("tabs");
+      const sheetContent = document.getElementById("sheet-content");
+      const dateLabel = document.getElementById("selected-date-label");
+      const highlightNames = ["line amount", "file amount", "total fees"];
+      let firstWorkbook = null;
+      let secondWorkbook = null;
+      let renderVersion = 0;
+      let activeSheetName = "";
+
+      function addOption(select, value, text, selected) {
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = text;
+        option.selected = selected;
+        select.appendChild(option);
+      }
+
+      const now = new Date();
+      monthNames.forEach((name, index) => addOption(monthSelect, String(index + 1), name, index === now.getMonth()));
+      for (let year = 1900; year <= 2100; year += 1) {
+        addOption(yearSelect, String(year), String(year), year === now.getFullYear());
+      }
+
+      function updateValidDays(preferredDay) {
+        const month = Number(monthSelect.value);
+        const year = Number(yearSelect.value);
+        const count = new Date(year, month, 0).getDate();
+        const selectedDay = Math.min(Number(preferredDay || daySelect.value || now.getDate()), count);
+        daySelect.replaceChildren();
+        for (let day = 1; day <= count; day += 1) {
+          addOption(daySelect, String(day), String(day), day === selectedDay);
+        }
+      }
+
+      updateValidDays(now.getDate());
+
+      function selectedDateParts() {
+        return {
+          year: Number(yearSelect.value),
+          month: Number(monthSelect.value),
+          day: Number(daySelect.value)
+        };
+      }
+
+      function formatSelectedDate() {
+        const { year, month, day } = selectedDateParts();
+        return new Date(year, month - 1, day).toLocaleDateString(undefined, {
+          year: "numeric", month: "long", day: "numeric"
+        });
+      }
+
+      function selectedDateInputValue() {
+        const { year, month, day } = selectedDateParts();
+        return year + "-" + String(month).padStart(2, "0") + "-" + String(day).padStart(2, "0");
+      }
+
+      function showMessage(element, kind, text) {
+        element.className = "message " + kind;
+        element.textContent = text;
+      }
+
+      function clearMessage(element) {
+        element.className = "message hidden";
+        element.textContent = "";
+      }
+
+      function getMatchingSheets(workbook) {
+        const day = selectedDateParts().day;
+        const matcher = new RegExp("^" + day + "(?:-\\d+)?$");
+        return workbook.SheetNames.filter(name => matcher.test(name.trim()));
+      }
+
+      function normalizeHeader(value) {
+        return String(value == null ? "" : value).trim().toLowerCase().replace(/\s+/g, " ");
+      }
+
+      function isSummaryRow(row) {
+        return /^(?:grand\s+)?totals?\b/.test(normalizeHeader(row[0]));
+      }
+
+      function getSheetRows(worksheet) {
+        if (!worksheet || !worksheet["!ref"]) return { rows: [], startRow: 0, startCol: 0 };
+        const range = XLSX.utils.decode_range(worksheet["!ref"]);
+        const rows = [];
+        for (let rowIndex = range.s.r; rowIndex <= range.e.r; rowIndex += 1) {
+          const row = [];
+          for (let colIndex = range.s.c; colIndex <= range.e.c; colIndex += 1) {
+            const cell = worksheet[XLSX.utils.encode_cell({ r: rowIndex, c: colIndex })];
+            row.push(cell ? (cell.w != null ? String(cell.w) : XLSX.utils.format_cell(cell)) : "");
+          }
+          rows.push(row);
+        }
+        return { rows, startRow: range.s.r, startCol: range.s.c };
+      }
+
+      function getTransactionReportConfig(workbook) {
+        const sheetName = workbook.SheetNames[0];
+        const worksheet = workbook.Sheets[sheetName];
+        if (!worksheet || !worksheet["!ref"]) return null;
+
+        const range = XLSX.utils.decode_range(worksheet["!ref"]);
+        let headerRow = -1;
+        let dateColumn = -1;
+        for (let rowIndex = range.s.r; rowIndex <= range.e.r && headerRow < 0; rowIndex += 1) {
+          for (let colIndex = range.s.c; colIndex <= range.e.c; colIndex += 1) {
+            const cell = worksheet[XLSX.utils.encode_cell({ r: rowIndex, c: colIndex })];
+            if (cell && normalizeHeader(cell.v) === "transaction date") {
+              headerRow = rowIndex;
+              dateColumn = colIndex;
+              break;
+            }
+          }
+        }
+        if (headerRow < 0) return null;
+
+        let lastColumn = range.e.c;
+        while (lastColumn >= dateColumn) {
+          const headerCell = worksheet[XLSX.utils.encode_cell({ r: headerRow, c: lastColumn })];
+          if (headerCell && String(headerCell.v == null ? "" : headerCell.v).trim()) break;
+          lastColumn -= 1;
+        }
+        return { sheetName, worksheet, headerRow, dateColumn, lastColumn, range };
+      }
+
+      function displayWorksheetCell(cell) {
+        if (!cell || cell.v == null) return "";
+        return cell.w != null ? String(cell.w) : XLSX.utils.format_cell(cell);
+      }
+
+      function getTransactionRowsForDate(config, targetDateKey) {
+        const rows = [];
+        for (let rowIndex = config.headerRow + 1; rowIndex <= config.range.e.r; rowIndex += 1) {
+          const dateCell = config.worksheet[XLSX.utils.encode_cell({ r: rowIndex, c: config.dateColumn })];
+          if (!dateCell) continue;
+          const transactionDate = parseDateValue(dateCell.v, dateCell, secondWorkbook, true);
+          if (transactionDate && dateKey(transactionDate) === targetDateKey) rows.push(rowIndex);
+        }
+        return rows;
+      }
+
+      function setCheckResult(card, detail, status, text) {
+        card.dataset.status = status;
+        card.querySelector(".check-icon").textContent =
+          status === "match" ? "✓" : status === "mismatch" ? "✕" : "—";
+        detail.textContent = text;
+      }
+
+      function clearTransactionRowHighlights() {
+        file2TableContainer.querySelectorAll("tbody tr").forEach(row => {
+          row.classList.remove("transaction-row-match", "transaction-row-mismatch");
+        });
+      }
+
+      function updateReconciliationChecks() {
+        clearTransactionRowHighlights();
+        const unknown = "unknown";
+        if (!secondWorkbook) return;
+
+        if (!firstWorkbook) {
+          setCheckResult(amountCheck, amountCheckDetail, unknown, "Upload File 1 to compare the transaction amount with worksheet File Amount totals.");
+          setCheckResult(accountCheck, accountCheckDetail, unknown, "Upload File 1 to compare Deposit To Account names with transaction Account Names.");
+          return;
+        }
+
+        const reconciliationDate = selectedDateInputValue();
+        if (file2DateFilter.value !== reconciliationDate) {
+          const message = "Set the transaction date filter to " + formatSelectedDate() + " to compare with the matching worksheets.";
+          setCheckResult(amountCheck, amountCheckDetail, unknown, message);
+          setCheckResult(accountCheck, accountCheckDetail, unknown, message);
+          return;
+        }
+
+        const matchingSheetNames = getMatchingSheets(firstWorkbook);
+        if (!matchingSheetNames.length) {
+          const message = "No matching worksheets were found for " + formatSelectedDate() + ".";
+          setCheckResult(amountCheck, amountCheckDetail, unknown, message);
+          setCheckResult(accountCheck, accountCheckDetail, unknown, message);
+          return;
+        }
+
+        const transactionConfig = getTransactionReportConfig(secondWorkbook);
+        if (!transactionConfig) {
+          const message = "Could not locate the transaction report date header.";
+          setCheckResult(amountCheck, amountCheckDetail, unknown, message);
+          setCheckResult(accountCheck, accountCheckDetail, unknown, message);
+          return;
+        }
+
+        const transactionHeaders = [];
+        for (let columnIndex = transactionConfig.dateColumn; columnIndex <= transactionConfig.lastColumn; columnIndex += 1) {
+          const cell = transactionConfig.worksheet[XLSX.utils.encode_cell({
+            r: transactionConfig.headerRow,
+            c: columnIndex
+          })];
+          transactionHeaders.push(normalizeHeader(cell && cell.v));
+        }
+        const amountColumn = transactionHeaders.indexOf("amount");
+        const accountNameColumn = transactionHeaders.indexOf("account name");
+        const transactionRows = getTransactionRowsForDate(transactionConfig, reconciliationDate);
+        const amountCellColumn = amountColumn < 0 ? -1 : transactionConfig.dateColumn + amountColumn;
+        const transactionAmounts = new Map();
+        if (amountCellColumn >= 0) {
+          transactionRows.forEach(rowIndex => {
+            const cell = transactionConfig.worksheet[XLSX.utils.encode_cell({
+              r: rowIndex,
+              c: amountCellColumn
+            })];
+            const amount = parseAmount(cell && cell.v);
+            if (amount !== null) transactionAmounts.set(rowIndex, amount);
+          });
+        }
+
+        const worksheetFileAmounts = [];
+        let fileAmountComplete = amountColumn >= 0 && transactionAmounts.size > 0;
+        const depositAccounts = new Set();
+        let depositAccountsComplete = true;
+        matchingSheetNames.forEach(sheetName => {
+          const { rows } = getSheetRows(firstWorkbook.Sheets[sheetName]);
+          const headerIndex = findHeader(rows);
+          if (headerIndex < 0) {
+            fileAmountComplete = false;
+            depositAccountsComplete = false;
+            return;
+          }
+          const headers = rows[headerIndex].map(normalizeHeader);
+          const fileAmountColumn = headers.indexOf("file amount");
+          const depositAccountColumn = headers.indexOf("deposit to account");
+          if (fileAmountColumn < 0) {
+            fileAmountComplete = false;
+          } else {
+            const sheetTotals = calculateColumnTotals(
+              rows.slice(headerIndex + 1),
+              -1,
+              new Map([["file amount", fileAmountColumn]])
+            );
+            const sheetTotal = sheetTotals.get("file amount");
+            if (sheetTotal === null || sheetTotal === undefined) {
+              fileAmountComplete = false;
+            } else {
+              worksheetFileAmounts.push({ sheetName, total: sheetTotal });
+            }
+          }
+
+          if (depositAccountColumn < 0) {
+            depositAccountsComplete = false;
+          } else {
+            for (let rowIndex = headerIndex + 1; rowIndex < rows.length; rowIndex += 1) {
+              if (isSummaryRow(rows[rowIndex])) continue;
+              const account = String(rows[rowIndex][depositAccountColumn] || "").trim();
+              if (account) depositAccounts.add(account);
+            }
+          }
+        });
+
+        if (fileAmountComplete && worksheetFileAmounts.length === matchingSheetNames.length) {
+          const unmatchedTransactionAmounts = Array.from(transactionAmounts, ([rowIndex, amount]) => ({
+            rowIndex,
+            amount
+          }));
+          const matchedTransactionRows = new Set();
+          const unmatchedWorksheets = [];
+
+          worksheetFileAmounts.forEach(sheetAmount => {
+            const expectedCents = Math.round(sheetAmount.total * 100);
+            const matchingIndex = unmatchedTransactionAmounts.findIndex(
+              transaction => Math.round(transaction.amount * 100) === expectedCents
+            );
+            if (matchingIndex < 0) {
+              unmatchedWorksheets.push(sheetAmount.sheetName);
+              return;
+            }
+            matchedTransactionRows.add(unmatchedTransactionAmounts[matchingIndex].rowIndex);
+            unmatchedTransactionAmounts.splice(matchingIndex, 1);
+          });
+
+          const rowStatuses = new Map();
+          transactionRows.forEach(rowIndex => {
+            rowStatuses.set(rowIndex, matchedTransactionRows.has(rowIndex) ? "match" : "mismatch");
+          });
+          file2TableContainer.querySelectorAll("tbody tr[data-source-row]").forEach(row => {
+            const status = rowStatuses.get(Number(row.dataset.sourceRow));
+            if (status) row.classList.add("transaction-row-" + status);
+          });
+
+          const status = unmatchedWorksheets.length ? "mismatch" : "match";
+          const unmatchedRowCount = transactionRows.length - matchedTransactionRows.size;
+          setCheckResult(
+            amountCheck,
+            amountCheckDetail,
+            status,
+            (unmatchedWorksheets.length
+              ? "No matching transaction Amount row was found for worksheet(s): " + unmatchedWorksheets.join(", ") + ". "
+              : "Each of the " + worksheetFileAmounts.length + " matching worksheet File Amount total(s) matched a distinct transaction Amount row. ") +
+              (unmatchedRowCount
+                ? unmatchedRowCount + " other transaction row(s) did not match a worksheet total and are marked red."
+                : "All filtered transaction rows matched a worksheet total.")
+          );
+        } else {
+          setCheckResult(
+            amountCheck,
+            amountCheckDetail,
+            unknown,
+            amountColumn < 0
+              ? "The transaction report does not contain an Amount column."
+              : "A numeric transaction Amount or File Amount total is missing from the selected date or matching worksheets."
+          );
+        }
+
+        if (accountNameColumn < 0) {
+          setCheckResult(accountCheck, accountCheckDetail, unknown, "The transaction report does not contain an Account Name column.");
+        } else if (!depositAccountsComplete || !depositAccounts.size) {
+          setCheckResult(accountCheck, accountCheckDetail, unknown, "Could not find Deposit To Account values in every matching worksheet.");
+        } else {
+          const accountNameCellColumn = transactionConfig.dateColumn + accountNameColumn;
+          const transactionAccountNames = transactionRows.map(rowIndex => {
+            const cell = transactionConfig.worksheet[XLSX.utils.encode_cell({
+              r: rowIndex,
+              c: accountNameCellColumn
+            })];
+            return String(cell && cell.v != null ? cell.v : "").trim().toLowerCase();
+          }).filter(Boolean);
+          const missingAccounts = Array.from(depositAccounts).filter(account => {
+            const expected = account.toLowerCase();
+            return !transactionAccountNames.some(actual => actual.includes(expected));
+          });
+          const accountStatus = missingAccounts.length ? "mismatch" : "match";
+          setCheckResult(
+            accountCheck,
+            accountCheckDetail,
+            accountStatus,
+            missingAccounts.length
+              ? missingAccounts.length + " of " + depositAccounts.size +
+                " Deposit To Account name(s) were not found in the selected date's transaction Account Name values: " +
+                missingAccounts.join(", ") + "."
+              : "All " + depositAccounts.size +
+                " Deposit To Account name(s) appear within Account Name values for " +
+                formatSelectedDate() + "."
+          );
+        }
+      }
+
+      function renderSecondWorkbook() {
+        if (!firstWorkbook || !secondWorkbook) {
+          file2View.classList.add("hidden");
+          file2TableContainer.replaceChildren();
+          return;
+        }
+
+        const config = getTransactionReportConfig(secondWorkbook);
+        file2View.classList.remove("hidden");
+        file2TableContainer.replaceChildren();
+        clearMessage(file2Message);
+        if (!config) {
+          file2SheetHeading.textContent = "Transaction report";
+          file2TableInfo.textContent = "";
+          showMessage(file2Message, "error", "Could not find a 'Transaction date' header in the first worksheet. The report table cannot be filtered by date.");
+          updateReconciliationChecks();
+          return;
+        }
+
+        const { sheetName, worksheet, headerRow, dateColumn, lastColumn, range } = config;
+        file2SheetHeading.textContent = "Transaction report · " + sheetName;
+        const headers = [];
+        for (let columnIndex = dateColumn; columnIndex <= lastColumn; columnIndex += 1) {
+          const cell = worksheet[XLSX.utils.encode_cell({ r: headerRow, c: columnIndex })];
+          headers.push(displayWorksheetCell(cell));
+        }
+
+        const filterValue = file2DateFilter.value || selectedDateInputValue();
+        if (!file2DateFilter.value) file2DateFilter.value = filterValue;
+        const dateParts = filterValue.split("-").map(Number);
+        const filterDate = dateParts.length === 3 && dateParts.every(Number.isFinite)
+          ? new Date(dateParts[0], dateParts[1] - 1, dateParts[2])
+          : null;
+        const filterKey = filterDate && !Number.isNaN(filterDate.getTime()) ? dateKey(filterDate) : "";
+        const matchingRows = filterKey
+          ? getTransactionRowsForDate(config, filterKey)
+          : [];
+
+        const formattedFilterDate = filterDate
+          ? filterDate.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" })
+          : filterValue;
+        file2TableInfo.textContent = matchingRows.length + " transaction" +
+          (matchingRows.length === 1 ? "" : "s") + " for " + formattedFilterDate +
+          ". Rows before the detected header are omitted.";
+
+        const frame = document.createElement("div");
+        frame.className = "table-frame";
+        const table = document.createElement("table");
+        table.setAttribute("aria-label", "Transactions from " + sheetName + " for " + formattedFilterDate);
+        const tableHead = document.createElement("thead");
+        const header = document.createElement("tr");
+        headers.forEach(value => header.appendChild(createCell("th", value, "")));
+        tableHead.appendChild(header);
+        table.appendChild(tableHead);
+
+        const tableBody = document.createElement("tbody");
+        matchingRows.forEach(rowIndex => {
+          const row = document.createElement("tr");
+          row.dataset.sourceRow = String(rowIndex);
+          for (let columnIndex = dateColumn; columnIndex <= lastColumn; columnIndex += 1) {
+            const cell = worksheet[XLSX.utils.encode_cell({ r: rowIndex, c: columnIndex })];
+            row.appendChild(createCell("td", displayWorksheetCell(cell), ""));
+          }
+          tableBody.appendChild(row);
+        });
+        table.appendChild(tableBody);
+        frame.appendChild(table);
+        file2TableContainer.appendChild(frame);
+
+        if (!matchingRows.length) {
+          const message = document.createElement("div");
+          showMessage(message, "info", "No transactions found for " + formattedFilterDate + ".");
+          file2TableContainer.appendChild(message);
+        }
+        updateReconciliationChecks();
+      }
+
+      function findHeader(rows) {
+        for (let rowIndex = 0; rowIndex < rows.length; rowIndex += 1) {
+          if (rows[rowIndex].some(value => highlightNames.includes(normalizeHeader(value)) ||
+              normalizeHeader(value).includes("date") || normalizeHeader(value).includes("dattt"))) {
+            return rowIndex;
+          }
+        }
+        return rows.length ? 0 : -1;
+      }
+
+      function dateKey(date) {
+        return date.getFullYear() + "-" + (date.getMonth() + 1) + "-" + date.getDate();
+      }
+
+      function parseDateValue(value, cell, workbook, isDateColumn) {
+        if (value instanceof Date && !Number.isNaN(value.getTime())) return value;
+        if (typeof value === "number" && Number.isFinite(value) && isDateColumn) {
+          const date1904 = Boolean(workbook.Workbook && workbook.Workbook.WBProps && workbook.Workbook.WBProps.date1904);
+          const parsed = XLSX.SSF.parse_date_code(value, { date1904 });
+          if (parsed) return new Date(parsed.y, parsed.m - 1, parsed.d);
+        }
+        if (typeof value === "string" && value.trim()) {
+          const text = value.trim();
+          let match = text.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{2,4})(?:\D.*)?$/);
+          if (match) {
+            let year = Number(match[3]);
+            if (year < 100) year += year >= 70 ? 1900 : 2000;
+            const date = new Date(year, Number(match[1]) - 1, Number(match[2]));
+            if (date.getFullYear() === year && date.getMonth() === Number(match[1]) - 1 && date.getDate() === Number(match[2])) return date;
+          }
+          match = text.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:\D.*)?$/);
+          if (match) {
+            const year = Number(match[1]);
+            const month = Number(match[2]);
+            const day = Number(match[3]);
+            const date = new Date(year, month - 1, day);
+            if (date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day) return date;
+          }
+          if (cell && typeof value === "string") {
+            const parsed = new Date(text);
+            if (!Number.isNaN(parsed.getTime())) return parsed;
+          }
+        }
+        return null;
+      }
+
+      function sheetDateCheck(worksheet, workbook, rows, headerIndex, startRow, startCol) {
+        if (headerIndex < 0 || !rows.length) return { available: false, matches: false };
+        const dateColumns = [];
+        rows[headerIndex].forEach((value, index) => {
+          const header = normalizeHeader(value);
+          if (header.includes("date") || header.includes("dattt")) dateColumns.push(index + startCol);
+        });
+
+        const foundDates = new Set();
+        const range = worksheet["!ref"] ? XLSX.utils.decode_range(worksheet["!ref"]) : null;
+        if (!range) return { available: false, matches: false };
+        for (let rowIndex = Math.max(range.s.r, startRow + headerIndex + 1); rowIndex <= range.e.r; rowIndex += 1) {
+          for (let colIndex = range.s.c; colIndex <= range.e.c; colIndex += 1) {
+            const cell = worksheet[XLSX.utils.encode_cell({ r: rowIndex, c: colIndex })];
+            if (!cell) continue;
+            const isDateColumn = dateColumns.includes(colIndex);
+            const hasDateType = cell.t === "d" || (typeof cell.v === "number" && cell.z &&
+              typeof XLSX.SSF.is_date === "function" && XLSX.SSF.is_date(cell.z));
+            if (!isDateColumn && !hasDateType) continue;
+            const parsed = parseDateValue(cell.v, cell, workbook, isDateColumn || hasDateType);
+            if (parsed) foundDates.add(dateKey(parsed));
+          }
+        }
+        if (!foundDates.size) return { available: false, matches: false };
+        const selected = selectedDateParts();
+        return {
+          available: true,
+          matches: foundDates.has(selected.year + "-" + selected.month + "-" + selected.day)
+        };
+      }
+
+      function columnClass(index, highlightedColumns) {
+        if (highlightedColumns.get("line amount") === index) return "highlight-line";
+        if (highlightedColumns.get("file amount") === index) return "highlight-file";
+        if (highlightedColumns.get("total fees") === index) return "highlight-fees";
+        return "";
+      }
+
+      function createCell(tagName, value, className) {
+        const cell = document.createElement(tagName);
+        cell.textContent = value == null ? "" : String(value);
+        if (className) cell.className = className;
+        return cell;
+      }
+
+      function parseAmount(value) {
+        if (typeof value === "number" && Number.isFinite(value)) return value;
+        if (value == null) return null;
+        let text = String(value).trim();
+        if (!text) return null;
+
+        let negative = /^\(.*\)$/.test(text);
+        text = text.replace(/[^\d.,+-]/g, "");
+        if (!text) return null;
+
+        const lastComma = text.lastIndexOf(",");
+        const lastDot = text.lastIndexOf(".");
+        if (lastComma > lastDot) {
+          text = text.replace(/\./g, "").replace(",", ".");
+        } else {
+          text = text.replace(/,/g, "");
+        }
+        const amount = Number(text);
+        if (!Number.isFinite(amount)) return null;
+        return negative ? -Math.abs(amount) : amount;
+      }
+
+      function formatAmount(value) {
+        return value.toLocaleString(undefined, {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+      }
+
+      function calculateColumnTotals(rows, headerIndex, highlightedColumns) {
+        const totals = new Map();
+        for (const [name, columnIndex] of highlightedColumns) {
+          let total = 0;
+          let hasNumericValue = false;
+          for (let rowIndex = 0; rowIndex < rows.length; rowIndex += 1) {
+            if (rowIndex <= headerIndex || isSummaryRow(rows[rowIndex])) continue;
+            const amount = parseAmount(rows[rowIndex][columnIndex]);
+            if (amount !== null) {
+              total += amount;
+              hasNumericValue = true;
+            }
+          }
+          totals.set(name, hasNumericValue ? total : null);
+        }
+        return totals;
+      }
+
+      function renderSheetTotals(rows, headerIndex, highlightedColumns) {
+        const totalsContainer = document.getElementById("sheet-totals");
+        const totals = calculateColumnTotals(rows, headerIndex, highlightedColumns);
+        const cards = [
+          { key: "line amount", label: "Line Amount", className: "line-amount" },
+          { key: "total fees", label: "Total Fees", className: "total-fees" },
+          { key: "file amount", label: "File Amount", className: "file-amount" }
+        ];
+        totalsContainer.replaceChildren();
+
+        cards.forEach((card, index) => {
+          const element = document.createElement("div");
+          element.className = "total-card " + card.className;
+          const label = document.createElement("span");
+          label.className = "total-card-label";
+          label.textContent = card.label;
+          const value = document.createElement("strong");
+          value.className = "total-card-value";
+          const total = highlightedColumns.has(card.key) ? totals.get(card.key) : null;
+          value.textContent = total === null || total === undefined ? "—" : formatAmount(total);
+          element.append(label, value);
+          totalsContainer.appendChild(element);
+
+          if (index < cards.length - 1) {
+            const operator = document.createElement("span");
+            operator.className = "equation-operator";
+            operator.setAttribute("aria-hidden", "true");
+            operator.textContent = index === 0 ? "−" : "=";
+            totalsContainer.appendChild(operator);
+          }
+        });
+      }
+
+      function addTotalsRow(table, rows, headerIndex, highlightedColumns) {
+        const foot = document.createElement("tfoot");
+        const row = document.createElement("tr");
+        const columnCount = rows[0] ? rows[0].length : 0;
+        const totals = calculateColumnTotals(rows, headerIndex, highlightedColumns);
+
+        for (let columnIndex = 0; columnIndex < columnCount; columnIndex += 1) {
+          let value = "";
+          if (columnIndex === 0) {
+            value = "Totals";
+          } else {
+            const highlightName =
+              highlightedColumns.get("line amount") === columnIndex ? "line amount" :
+              highlightedColumns.get("file amount") === columnIndex ? "file amount" :
+              highlightedColumns.get("total fees") === columnIndex ? "total fees" :
+              null;
+
+            if (highlightName && totals.get(highlightName) !== null) value = formatAmount(totals.get(highlightName));
+          }
+
+          const cell = document.createElement("td");
+          cell.textContent = value;
+          if (columnIndex === 0) cell.className = "total-label";
+          else if (highlightedColumns.get("line amount") === columnIndex) cell.className = "highlight-line";
+          else if (highlightedColumns.get("file amount") === columnIndex) cell.className = "highlight-file";
+          else if (highlightedColumns.get("total fees") === columnIndex) cell.className = "highlight-fees";
+          row.appendChild(cell);
+        }
+
+        foot.appendChild(row);
+        table.appendChild(foot);
+      }
+
+      async function renderSheet(sheetName) {
+        const version = ++renderVersion;
+        activeSheetName = sheetName;
+        const worksheet = firstWorkbook.Sheets[sheetName];
+        const { rows, startRow, startCol } = getSheetRows(worksheet);
+        const headerIndex = findHeader(rows);
+        const highlightedColumns = new Map();
+        if (headerIndex >= 0) {
+          rows[headerIndex].forEach((value, index) => {
+            const header = normalizeHeader(value);
+            if (highlightNames.includes(header) && !highlightedColumns.has(header)) {
+              highlightedColumns.set(header, index);
+            }
+          });
+        }
+
+        tabs.querySelectorAll('[role="tab"]').forEach(tab => {
+          const selected = tab.dataset.sheetName === sheetName;
+          tab.setAttribute("aria-selected", selected ? "true" : "false");
+          tab.tabIndex = selected ? 0 : -1;
+        });
+        sheetContent.replaceChildren();
+        renderSheetTotals(rows, headerIndex, highlightedColumns);
+
+        const meta = document.createElement("div");
+        meta.className = "sheet-meta";
+        const sheetNameLabel = document.createElement("strong");
+        sheetNameLabel.textContent = "Worksheet: " + sheetName;
+        const rowLabel = document.createElement("span");
+        rowLabel.textContent = rows.length + " rows · " + (rows[0] ? rows[0].length : 0) + " columns";
+        meta.append(sheetNameLabel, rowLabel);
+        sheetContent.appendChild(meta);
+
+        const check = sheetDateCheck(worksheet, firstWorkbook, rows, headerIndex, startRow, startCol);
+        const missingColumns = highlightNames.filter(name => !highlightedColumns.has(name));
+        if (missingColumns.length) {
+          const warning = document.createElement("div");
+          showMessage(warning, "warning", "Could not find these highlight columns in this worksheet: " +
+            missingColumns.map(name => name.replace(/\b\w/g, character => character.toUpperCase())).join(", ") + ".");
+          sheetContent.appendChild(warning);
+        }
+        if (check.available && !check.matches) {
+          const warning = document.createElement("div");
+          showMessage(warning, "warning", "The worksheet name matches the selected day, but its date data does not contain " + formatSelectedDate() + ". The worksheet is still displayed for review.");
+          sheetContent.appendChild(warning);
+        } else if (check.available) {
+          const verified = document.createElement("div");
+          showMessage(verified, "info", "Date data in this worksheet includes " + formatSelectedDate() + ".");
+          sheetContent.appendChild(verified);
+        }
+
+        if (!rows.length) {
+          const empty = document.createElement("div");
+          showMessage(empty, "info", "This worksheet has no cells to display.");
+          sheetContent.appendChild(empty);
+          return;
+        }
+
+        const frame = document.createElement("div");
+        frame.className = "table-frame";
+        const table = document.createElement("table");
+        table.setAttribute("aria-label", "Data from worksheet " + sheetName);
+        const body = document.createElement("tbody");
+        frame.appendChild(table);
+        table.appendChild(body);
+        sheetContent.appendChild(frame);
+
+        const batchSize = 400;
+        for (let start = 0; start < rows.length; start += batchSize) {
+          if (version !== renderVersion) return;
+          const fragment = document.createDocumentFragment();
+          const end = Math.min(start + batchSize, rows.length);
+          for (let rowIndex = start; rowIndex < end; rowIndex += 1) {
+            const row = document.createElement("tr");
+            rows[rowIndex].forEach((value, columnIndex) => {
+              const isHeader = rowIndex === headerIndex;
+              row.appendChild(createCell(
+                isHeader ? "th" : "td",
+                value,
+                columnClass(columnIndex, highlightedColumns)
+              ));
+            });
+            fragment.appendChild(row);
+          }
+          body.appendChild(fragment);
+          if (end < rows.length) await new Promise(resolve => requestAnimationFrame(resolve));
+        }
+        addTotalsRow(table, rows, headerIndex, highlightedColumns);
+      }
+
+      function renderMatchingSheets() {
+        clearMessage(detectionMessage);
+        if (!firstWorkbook || !secondWorkbook) {
+          sheetsPanel.classList.add("hidden");
+          tabs.replaceChildren();
+          sheetContent.replaceChildren();
+          document.getElementById("sheet-totals").replaceChildren();
+          updateReconciliationChecks();
+          return;
+        }
+        const matchingSheets = getMatchingSheets(firstWorkbook);
+        dateLabel.textContent = formatSelectedDate();
+        tabs.replaceChildren();
+        sheetContent.replaceChildren();
+        if (!matchingSheets.length) {
+          sheetsPanel.classList.add("hidden");
+          showMessage(detectionMessage, "error", "No worksheets match day " + selectedDateParts().day + " for " + formatSelectedDate() + ". Check the selected date or choose another workbook.");
+          updateReconciliationChecks();
+          return;
+        }
+
+        sheetsPanel.classList.remove("hidden");
+        matchingSheets.forEach((sheetName, index) => {
+          const tab = document.createElement("button");
+          tab.type = "button";
+          tab.className = "tab";
+          tab.id = "sheet-tab-" + index;
+          tab.setAttribute("role", "tab");
+          tab.setAttribute("aria-controls", "sheet-content");
+          tab.setAttribute("aria-selected", "false");
+          tab.tabIndex = -1;
+          tab.dataset.sheetName = sheetName;
+          tab.textContent = sheetName;
+          tab.addEventListener("click", () => renderSheet(sheetName));
+          tab.addEventListener("keydown", event => {
+            if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+            event.preventDefault();
+            const direction = event.key === "ArrowRight" ? 1 : -1;
+            const next = (index + direction + matchingSheets.length) % matchingSheets.length;
+            tabs.children[next].focus();
+            renderSheet(matchingSheets[next]);
+          });
+          tabs.appendChild(tab);
+        });
+        renderSheet(matchingSheets[0]);
+        updateReconciliationChecks();
+      }
+
+      function readWorkbook(file, statusElement, onSuccess) {
+        if (!file) return;
+        if (typeof XLSX === "undefined") {
+          statusElement.textContent = "Excel reader unavailable. Check your internet connection and reload the page.";
+          if (statusElement === file1Status) {
+            showMessage(detectionMessage, "error", "The Excel-reading library could not be loaded. Check your internet connection and reload this page.");
+          }
+          return;
+        }
+        if (statusElement === file1Status) clearMessage(detectionMessage);
+        statusElement.textContent = "Reading " + file.name + "…";
+        file.arrayBuffer().then(buffer => {
+          const workbook = XLSX.read(buffer, { type: "array", cellDates: true, cellNF: true });
+          onSuccess(workbook);
+        }).catch(error => {
+          statusElement.textContent = "Could not read " + file.name + ". Choose a valid .xlsx or .xls workbook.";
+          if (statusElement === file1Status) {
+            firstWorkbook = null;
+            renderSecondWorkbook();
+            renderMatchingSheets();
+            showMessage(detectionMessage, "error", "The selected file could not be read as an Excel workbook. Choose a valid .xlsx or .xls file and try again.");
+          } else {
+            secondWorkbook = null;
+            renderSecondWorkbook();
+            renderMatchingSheets();
+            showMessage(file2Message, "error", "The selected file could not be read as an Excel workbook. Choose a valid .xlsx or .xls file and try again.");
+          }
+          console.error("Workbook read failed:", error);
+        });
+      }
+
+      file1Input.addEventListener("change", () => {
+        const file = file1Input.files && file1Input.files[0];
+        if (!file) return;
+        firstWorkbook = null;
+        renderSecondWorkbook();
+        renderMatchingSheets();
+        if (!/\.(xlsx|xls)$/i.test(file.name)) {
+          file1Status.textContent = "Unsupported file type.";
+          showMessage(detectionMessage, "error", "Choose an Excel workbook with an .xlsx or .xls extension.");
+          return;
+        }
+        readWorkbook(file, file1Status, workbook => {
+          firstWorkbook = workbook;
+          file1Status.textContent = file.name + " · " + workbook.SheetNames.length + " worksheet" + (workbook.SheetNames.length === 1 ? "" : "s") + " loaded.";
+          renderSecondWorkbook();
+          renderMatchingSheets();
+        });
+      });
+
+      file2Input.addEventListener("change", () => {
+        const file = file2Input.files && file2Input.files[0];
+        if (!file) return;
+        clearMessage(file2Message);
+        secondWorkbook = null;
+        file2View.classList.add("hidden");
+        renderMatchingSheets();
+        if (!/\.(xlsx|xls)$/i.test(file.name)) {
+          file2Status.textContent = "Unsupported file type. Choose an Excel workbook with an .xlsx or .xls extension.";
+          showMessage(file2Message, "error", "Choose an Excel workbook with an .xlsx or .xls extension.");
+          return;
+        }
+        readWorkbook(file, file2Status, workbook => {
+          secondWorkbook = workbook;
+          file2Status.textContent = file.name + " · " + workbook.SheetNames.length + " worksheet" + (workbook.SheetNames.length === 1 ? "" : "s") + " loaded and held in memory.";
+          file2DateFilter.value = selectedDateInputValue();
+          renderSecondWorkbook();
+          renderMatchingSheets();
+        });
+      });
+
+      function refreshForSelectedDate() {
+        if (secondWorkbook) {
+          file2DateFilter.value = selectedDateInputValue();
+          renderSecondWorkbook();
+        }
+        renderMatchingSheets();
+      }
+
+      monthSelect.addEventListener("change", () => {
+        updateValidDays();
+        refreshForSelectedDate();
+      });
+      yearSelect.addEventListener("change", () => {
+        updateValidDays();
+        refreshForSelectedDate();
+      });
+      daySelect.addEventListener("change", refreshForSelectedDate);
+      file2DateFilter.addEventListener("change", renderSecondWorkbook);
+
+      window.addEventListener("beforeunload", () => {
+        firstWorkbook = null;
+        secondWorkbook = null;
+      });
+    })();
+  </script>
+</body>
+</html>
