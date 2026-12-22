@@ -20,12 +20,94 @@
     body {
       margin: 0;
       min-width: 320px;
-      padding: 36px 22px 56px;
+      padding: 0;
     }
 
-    main {
+    .app-shell {
+      display: grid;
+      grid-template-columns: 238px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      display: flex;
+      height: 100vh;
+      flex-direction: column;
+      padding: 25px 16px;
+      border-right: 1px solid #e1e6ee;
+      background: #fff;
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 8px;
+      color: #23324a;
+      font-size: 0.94rem;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 35px;
+      height: 35px;
+      place-items: center;
+      border-radius: 10px;
+      background: linear-gradient(145deg, #3f6fae, #284b7a);
+      color: #fff;
+    }
+
+    .brand-mark svg {
+      width: 21px;
+      height: 21px;
+      fill: none;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 1.7;
+    }
+
+    .sidebar-nav { margin-top: 40px; }
+
+    .sidebar-link {
+      display: flex;
+      min-height: 43px;
+      align-items: center;
+      gap: 11px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #edf3fb;
+      color: #2e578f;
+      font-size: 0.9rem;
+      font-weight: 680;
+      text-decoration: none;
+    }
+
+    .sidebar-link svg {
+      width: 19px;
+      height: 19px;
+      flex: 0 0 19px;
+      fill: none;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 1.7;
+    }
+
+    .sidebar-link:focus-visible {
+      outline: 3px solid rgb(48 105 205 / 25%);
+      outline-offset: 2px;
+    }
+
+    .workspace {
+      width: 100%;
       max-width: 1180px;
       margin: 0 auto;
+      padding: 36px 28px 56px;
     }
 
     h1 {
@@ -107,18 +189,192 @@
       line-height: 1.5;
     }
 
+    .upload-panel { padding: 22px; }
+
+    .upload-panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .upload-heading-group h2 {
+      margin: 2px 0 0;
+      font-size: 1.08rem;
+    }
+
+    .upload-kicker {
+      color: #748198;
+      font-size: 0.7rem;
+      font-weight: 750;
+      letter-spacing: 0.11em;
+    }
+
+    .upload-required {
+      padding: 5px 9px;
+      border: 1px solid #e1e6ef;
+      border-radius: 999px;
+      background: #f7f8fb;
+      color: #687489;
+      font-size: 0.75rem;
+      font-weight: 650;
+    }
+
+    .upload-dropzone {
+      position: relative;
+      display: grid;
+      grid-template-columns: 46px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 14px;
+      min-height: 94px;
+      padding: 16px 18px;
+      border: 1px dashed #b9c5d6;
+      border-radius: 10px;
+      background: linear-gradient(110deg, #f8faff, #fbfcfe);
+      cursor: pointer;
+      transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+    }
+
+    .upload-dropzone:hover {
+      border-color: #7093c7;
+      background: #f4f8ff;
+    }
+
+    .upload-dropzone:focus-within {
+      border-color: #3974cf;
+      outline: 3px solid rgb(48 105 205 / 20%);
+      outline-offset: 2px;
+    }
+
+    .upload-symbol {
+      display: flex;
+      width: 44px;
+      height: 44px;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #dfe7f3;
+      border-radius: 12px;
+      background: #fff;
+      color: #3a67a5;
+    }
+
+    .upload-symbol svg {
+      width: 22px;
+      height: 22px;
+      fill: none;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 1.7;
+    }
+
+    .upload-copy { min-width: 0; }
+
+    .upload-copy strong {
+      display: block;
+      margin-bottom: 4px;
+      color: #263650;
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .upload-copy span {
+      display: block;
+      color: #728097;
+      font-size: 0.82rem;
+      line-height: 1.4;
+    }
+
+    .upload-button {
+      padding: 8px 12px;
+      border: 1px solid #ccd8e9;
+      border-radius: 7px;
+      background: #fff;
+      color: #315b98;
+      font-size: 0.83rem;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+
+    .upload-input {
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      padding: 0;
+      border: 0;
+      border-radius: inherit;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .upload-input:focus-visible {
+      outline: none;
+      border: 0;
+    }
+
     .file-status {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
       margin: 12px 0 0;
-      color: #47546b;
-      font-size: 0.9rem;
+      padding: 9px 11px;
+      border: 1px solid #e1e6ef;
+      border-radius: 7px;
+      background: #f8f9fc;
+      color: #687489;
+      font-size: 0.82rem;
+      line-height: 1.4;
       overflow-wrap: anywhere;
     }
 
-    .file2-view {
-      margin-top: 20px;
-      padding-top: 19px;
-      border-top: 1px solid #e4e8ef;
+    .file-status::before {
+      flex: 0 0 7px;
+      width: 7px;
+      height: 7px;
+      margin-top: 4px;
+      border-radius: 50%;
+      background: #9aa5b5;
+      content: "";
     }
+
+    .file-status[data-state="loading"] {
+      border-color: #eed9ac;
+      background: #fffaf0;
+      color: #75530d;
+    }
+
+    .file-status[data-state="loading"]::before { background: #c58a16; }
+
+    .file-status[data-state="loaded"] {
+      border-color: #cfe7d7;
+      background: #f2faf4;
+      color: #27623a;
+    }
+
+    .file-status[data-state="loaded"]::before { background: #3b9657; }
+
+    .file-status[data-state="error"] {
+      border-color: #f0cccc;
+      background: #fff5f4;
+      color: #8d2929;
+    }
+
+    .file-status[data-state="error"]::before { background: #bf4545; }
+
+    .file2-view {
+      margin: 0 0 18px;
+      padding: 22px;
+      border: 1px solid #e0e5ee;
+      border-radius: 12px;
+      background: #fff;
+      box-shadow: 0 3px 12px rgb(23 32 51 / 4%);
+    }
+
+    .results-area { scroll-margin-top: 22px; }
 
     .file2-controls {
       display: flex;
@@ -399,18 +655,59 @@
     tfoot td.highlight-file { background: #f8ebd3; }
     tfoot td.highlight-fees { background: #e6e1f6; }
 
+    @media (max-width: 760px) {
+      .app-shell { grid-template-columns: minmax(0, 1fr); }
+      .sidebar {
+        z-index: 10;
+        height: auto;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding: 9px 14px;
+        border-right: 0;
+        border-bottom: 1px solid #e1e6ee;
+      }
+      .sidebar-brand { gap: 8px; padding: 0; font-size: 0.87rem; }
+      .brand-mark { width: 31px; height: 31px; border-radius: 9px; }
+      .sidebar-nav { margin: 0; }
+      .sidebar-link { min-height: 38px; gap: 7px; padding: 8px 10px; font-size: 0.83rem; }
+      .sidebar-link svg { width: 17px; height: 17px; flex-basis: 17px; }
+      .workspace { padding: 26px 18px 48px; }
+      .results-area { scroll-margin-top: 64px; }
+    }
+
     @media (max-width: 600px) {
-      body { padding: 24px 12px 40px; }
+      body { padding: 0; }
+      .workspace { padding: 22px 12px 40px; }
       .panel { padding: 17px 14px; }
+      .file2-view { padding: 17px 14px; }
       .date-fields { grid-template-columns: 1fr; gap: 10px; }
       .table-frame { max-height: 65vh; }
       .sheet-totals { grid-template-columns: 1fr; gap: 8px; }
       .equation-operator { text-align: center; }
+      .upload-dropzone { grid-template-columns: 40px minmax(0, 1fr); gap: 11px; padding: 14px; }
+      .upload-symbol { width: 40px; height: 40px; }
+      .upload-button { grid-column: 2; justify-self: start; padding: 6px 10px; }
     }
   </style>
 </head>
 <body>
-  <main>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M4 19.5h16M6.5 16V9.5h4V16M13.5 16V5.5h4V16"></path></svg>
+        </span>
+        <span>Merchant Fees</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="Main navigation">
+        <a class="sidebar-link" href="#deposit-results" aria-current="page">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.75h10.5A1.75 1.75 0 0 1 17.25 6.5v13H6.5A2.5 2.5 0 0 1 4 17V6.75A2 2 0 0 1 6 4.75z"></path><path d="M7 8.5h7M7 12h7M7 15.5h5M17.25 8h2.5a.75.75 0 0 1 .75.75v8.5a2.25 2.25 0 0 1-2.25 2.25"></path></svg>
+          <span>Deposit workbook</span>
+        </a>
+      </nav>
+    </aside>
+    <main class="workspace">
     <h1>Deposit workbook viewer</h1>
     <p class="intro">Choose a reconciliation date, then upload the deposit workbook and the second workbook. Matching deposit sheets are selected by day and can be reviewed below.</p>
 
@@ -432,23 +729,59 @@
       </div>
     </section>
 
-    <section class="panel" aria-labelledby="first-file-heading">
-      <h2 id="first-file-heading">Upload File 1</h2>
-      <label for="file1" class="field-label">Deposit workbook (.xlsx or .xls)</label>
-      <input id="file1" type="file" accept=".xlsx,.xls">
-      <p class="file-help">All worksheets named for the selected day (for example, 16, 16-1, and 16-2) will be shown.</p>
-      <p id="file1-status" class="file-status" aria-live="polite">No workbook uploaded.</p>
-      <div id="detection-message" class="message hidden" role="status"></div>
+    <section class="panel upload-panel" aria-labelledby="first-file-heading">
+      <div class="upload-panel-header">
+        <div class="upload-heading-group">
+          <span class="upload-kicker">FILE 01 · DEPOSIT SOURCE</span>
+          <h2 id="first-file-heading">Upload File 1</h2>
+        </div>
+        <span class="upload-required">Required</span>
+      </div>
+      <label class="upload-dropzone" for="file1">
+        <input id="file1" class="upload-input" type="file" accept=".xlsx,.xls"
+          aria-label="Choose deposit workbook" aria-describedby="file1-help file1-status">
+        <span class="upload-symbol" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M13.5 3.5H6.75A1.75 1.75 0 0 0 5 5.25v13.5a1.75 1.75 0 0 0 1.75 1.75h10.5A1.75 1.75 0 0 0 19 18.75V9z"></path><path d="M13 3.75V9h5.25M8 13h8M8 16h8"></path></svg>
+        </span>
+        <span class="upload-copy">
+          <strong>Choose your deposit workbook</strong>
+          <span>Excel workbook · .xlsx or .xls</span>
+        </span>
+        <span class="upload-button" aria-hidden="true">Browse files</span>
+      </label>
+      <p id="file1-help" class="file-help">All worksheets named for the selected day (for example, 16, 16-1, and 16-2) will be shown.</p>
+      <p id="file1-status" class="file-status" data-state="empty" aria-live="polite">No workbook uploaded.</p>
     </section>
 
-    <section class="panel" aria-labelledby="second-file-heading">
-      <h2 id="second-file-heading">Upload File 2</h2>
-      <label for="file2" class="field-label">Second workbook (.xlsx or .xls)</label>
-      <input id="file2" type="file" accept=".xlsx,.xls">
-      <p class="file-help">This workbook stays in memory for date-filtered viewing and reconciliation checks.</p>
-      <p id="file2-status" class="file-status" aria-live="polite">No workbook uploaded.</p>
+    <section class="panel upload-panel" aria-labelledby="second-file-heading">
+      <div class="upload-panel-header">
+        <div class="upload-heading-group">
+          <span class="upload-kicker">FILE 02 · TRANSACTION REPORT</span>
+          <h2 id="second-file-heading">Upload File 2</h2>
+        </div>
+        <span class="upload-required">Required</span>
+      </div>
+      <label class="upload-dropzone" for="file2">
+        <input id="file2" class="upload-input" type="file" accept=".xlsx,.xls"
+          aria-label="Choose transaction report workbook" aria-describedby="file2-help file2-status">
+        <span class="upload-symbol" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M13.5 3.5H6.75A1.75 1.75 0 0 0 5 5.25v13.5a1.75 1.75 0 0 0 1.75 1.75h10.5A1.75 1.75 0 0 0 19 18.75V9z"></path><path d="M13 3.75V9h5.25M8 13h8M8 16h8"></path></svg>
+        </span>
+        <span class="upload-copy">
+          <strong>Choose your transaction report</strong>
+          <span>Excel workbook · .xlsx or .xls</span>
+        </span>
+        <span class="upload-button" aria-hidden="true">Browse files</span>
+      </label>
+      <p id="file2-help" class="file-help">This workbook stays in memory for date-filtered viewing and reconciliation checks.</p>
+      <p id="file2-status" class="file-status" data-state="empty" aria-live="polite">No workbook uploaded.</p>
       <div id="file2-message" class="message hidden" role="status"></div>
-      <div id="file2-view" class="file2-view hidden">
+    </section>
+
+    <div id="deposit-results" class="results-area hidden">
+      <div id="detection-message" class="message hidden" role="status"></div>
+      <div id="file2-report-message" class="message hidden" role="status"></div>
+      <section id="file2-view" class="file2-view hidden" aria-labelledby="file2-sheet-heading">
         <div class="file2-controls">
           <h3 id="file2-sheet-heading"></h3>
           <div class="file2-date-control">
@@ -475,19 +808,20 @@
             </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <section id="sheets-panel" class="panel hidden" aria-labelledby="sheets-heading">
-      <div class="workbook-heading">
-        <h2 id="sheets-heading">Matching worksheets</h2>
-        <span id="selected-date-label" class="subtle"></span>
-      </div>
-      <div id="tabs" class="tabs" role="tablist" aria-label="Matching worksheets"></div>
-      <div id="sheet-totals" class="sheet-totals" aria-label="Selected worksheet totals"></div>
-      <div id="sheet-content"></div>
-    </section>
-  </main>
+      <section id="sheets-panel" class="panel hidden" aria-labelledby="sheets-heading">
+        <div class="workbook-heading">
+          <h2 id="sheets-heading">Matching worksheets</h2>
+          <span id="selected-date-label" class="subtle"></span>
+        </div>
+        <div id="tabs" class="tabs" role="tablist" aria-label="Matching worksheets"></div>
+        <div id="sheet-totals" class="sheet-totals" aria-label="Selected worksheet totals"></div>
+        <div id="sheet-content"></div>
+      </section>
+    </div>
+    </main>
+  </div>
 
   <script>
     (() => {
@@ -504,6 +838,8 @@
       const file2Status = document.getElementById("file2-status");
       const detectionMessage = document.getElementById("detection-message");
       const file2Message = document.getElementById("file2-message");
+      const file2ReportMessage = document.getElementById("file2-report-message");
+      const depositResults = document.getElementById("deposit-results");
       const file2View = document.getElementById("file2-view");
       const file2DateFilter = document.getElementById("file2-date-filter");
       const file2SheetHeading = document.getElementById("file2-sheet-heading");
@@ -578,6 +914,11 @@
       function clearMessage(element) {
         element.className = "message hidden";
         element.textContent = "";
+      }
+
+      function setFileStatus(element, text, state) {
+        element.textContent = text;
+        element.dataset.state = state;
       }
 
       function getMatchingSheets(workbook) {
@@ -857,19 +1198,21 @@
 
       function renderSecondWorkbook() {
         if (!firstWorkbook || !secondWorkbook) {
+          depositResults.classList.add("hidden");
           file2View.classList.add("hidden");
           file2TableContainer.replaceChildren();
           return;
         }
 
+        depositResults.classList.remove("hidden");
         const config = getTransactionReportConfig(secondWorkbook);
         file2View.classList.remove("hidden");
         file2TableContainer.replaceChildren();
-        clearMessage(file2Message);
+        clearMessage(file2ReportMessage);
         if (!config) {
           file2SheetHeading.textContent = "Transaction report";
           file2TableInfo.textContent = "";
-          showMessage(file2Message, "error", "Could not find a 'Transaction date' header in the first worksheet. The report table cannot be filtered by date.");
+          showMessage(file2ReportMessage, "error", "Could not find a 'Transaction date' header in the first worksheet. The report table cannot be filtered by date.");
           updateReconciliationChecks();
           return;
         }
@@ -1229,6 +1572,8 @@
       function renderMatchingSheets() {
         clearMessage(detectionMessage);
         if (!firstWorkbook || !secondWorkbook) {
+          depositResults.classList.add("hidden");
+          file2View.classList.add("hidden");
           sheetsPanel.classList.add("hidden");
           tabs.replaceChildren();
           sheetContent.replaceChildren();
@@ -1236,6 +1581,7 @@
           updateReconciliationChecks();
           return;
         }
+        depositResults.classList.remove("hidden");
         const matchingSheets = getMatchingSheets(firstWorkbook);
         dateLabel.textContent = formatSelectedDate();
         tabs.replaceChildren();
@@ -1274,22 +1620,30 @@
         updateReconciliationChecks();
       }
 
+      function scrollToDepositResults() {
+        if (!firstWorkbook || !secondWorkbook) return;
+        const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+        requestAnimationFrame(() => depositResults.scrollIntoView({ behavior, block: "start" }));
+      }
+
       function readWorkbook(file, statusElement, onSuccess) {
         if (!file) return;
         if (typeof XLSX === "undefined") {
-          statusElement.textContent = "Excel reader unavailable. Check your internet connection and reload the page.";
+          setFileStatus(statusElement, "Excel reader unavailable. Check your internet connection and reload the page.", "error");
           if (statusElement === file1Status) {
             showMessage(detectionMessage, "error", "The Excel-reading library could not be loaded. Check your internet connection and reload this page.");
+          } else {
+            showMessage(file2Message, "error", "The Excel-reading library could not be loaded. Check your internet connection and reload this page.");
           }
           return;
         }
         if (statusElement === file1Status) clearMessage(detectionMessage);
-        statusElement.textContent = "Reading " + file.name + "…";
+        setFileStatus(statusElement, "Reading " + file.name + "…", "loading");
         file.arrayBuffer().then(buffer => {
           const workbook = XLSX.read(buffer, { type: "array", cellDates: true, cellNF: true });
           onSuccess(workbook);
         }).catch(error => {
-          statusElement.textContent = "Could not read " + file.name + ". Choose a valid .xlsx or .xls workbook.";
+          setFileStatus(statusElement, "Could not read " + file.name + ". Choose a valid .xlsx or .xls workbook.", "error");
           if (statusElement === file1Status) {
             firstWorkbook = null;
             renderSecondWorkbook();
@@ -1312,15 +1666,16 @@
         renderSecondWorkbook();
         renderMatchingSheets();
         if (!/\.(xlsx|xls)$/i.test(file.name)) {
-          file1Status.textContent = "Unsupported file type.";
+          setFileStatus(file1Status, "Unsupported file type.", "error");
           showMessage(detectionMessage, "error", "Choose an Excel workbook with an .xlsx or .xls extension.");
           return;
         }
         readWorkbook(file, file1Status, workbook => {
           firstWorkbook = workbook;
-          file1Status.textContent = file.name + " · " + workbook.SheetNames.length + " worksheet" + (workbook.SheetNames.length === 1 ? "" : "s") + " loaded.";
+          setFileStatus(file1Status, file.name + " · " + workbook.SheetNames.length + " worksheet" + (workbook.SheetNames.length === 1 ? "" : "s") + " loaded.", "loaded");
           renderSecondWorkbook();
           renderMatchingSheets();
+          scrollToDepositResults();
         });
       });
 
@@ -1332,16 +1687,17 @@
         file2View.classList.add("hidden");
         renderMatchingSheets();
         if (!/\.(xlsx|xls)$/i.test(file.name)) {
-          file2Status.textContent = "Unsupported file type. Choose an Excel workbook with an .xlsx or .xls extension.";
+          setFileStatus(file2Status, "Unsupported file type. Choose an Excel workbook with an .xlsx or .xls extension.", "error");
           showMessage(file2Message, "error", "Choose an Excel workbook with an .xlsx or .xls extension.");
           return;
         }
         readWorkbook(file, file2Status, workbook => {
           secondWorkbook = workbook;
-          file2Status.textContent = file.name + " · " + workbook.SheetNames.length + " worksheet" + (workbook.SheetNames.length === 1 ? "" : "s") + " loaded and held in memory.";
+          setFileStatus(file2Status, file.name + " · " + workbook.SheetNames.length + " worksheet" + (workbook.SheetNames.length === 1 ? "" : "s") + " loaded and held in memory.", "loaded");
           file2DateFilter.value = selectedDateInputValue();
           renderSecondWorkbook();
           renderMatchingSheets();
+          scrollToDepositResults();
         });
       });
 
